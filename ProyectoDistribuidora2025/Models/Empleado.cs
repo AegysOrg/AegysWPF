@@ -1,7 +1,8 @@
 ﻿// Models/Empleado.cs
-using System.ComponentModel.DataAnnotations;
 using Postgrest.Attributes;
 using Postgrest.Models;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ProyectoDistribuidora2025.Models
 {
@@ -9,6 +10,8 @@ namespace ProyectoDistribuidora2025.Models
     public class Empleado : BaseModel
     {
         [PrimaryKey("idempleado")]
+        [Column("idempleado")]
+        [JsonPropertyName("idempleado")]
         public string? IdEmpleado { get; set; }
 
         [Column("nombrecompleto")]
@@ -32,7 +35,7 @@ namespace ProyectoDistribuidora2025.Models
         [Column("idrol")]
         public int IdRol { get; set; }
 
-        // Propiedad de navegación
+        [Reference(typeof(Rol), ReferenceAttribute.JoinType.Left, columnName: "idrol")]
         public Rol? Rol { get; set; }
     }
 }

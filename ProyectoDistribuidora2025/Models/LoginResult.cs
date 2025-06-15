@@ -1,4 +1,5 @@
-﻿namespace ProyectoDistribuidora2025.Models
+﻿// Models/LoginResult.cs
+namespace ProyectoDistribuidora2025.Models
 {
     public class LoginResult
     {

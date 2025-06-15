@@ -1,5 +1,4 @@
-﻿// MainWindow.xaml.cs
-using System.Windows;
+﻿using System.Windows;
 using ProyectoDistribuidora2025.Models;
 using ProyectoDistribuidora2025.Views;
 
@@ -25,6 +24,38 @@ namespace ProyectoDistribuidora2025
             if (EmpleadoActual != null)
             {
                 lblUsuarioLogueado.Text = $"Bienvenido: {EmpleadoActual.NombreCompleto} ({EmpleadoActual.Rol?.NomRol})";
+
+                // Verificar permisos según el rol del usuario
+                VerificarPermisos();
+            }
+        }
+
+        private void VerificarPermisos()
+        {
+            // Aquí puedes implementar la lógica de permisos según el rol
+            // Por ejemplo, solo administradores pueden gestionar empleados
+            if (EmpleadoActual?.Rol?.NomRol?.ToLower() != "administrador")
+            {
+                btnEmpleados.IsEnabled = false;
+                btnEmpleados.ToolTip = "No tiene permisos para acceder a este módulo";
+            }
+        }
+
+        private void BtnEmpleados_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var empleadosWindow = new EmpleadosWindow();
+                empleadosWindow.Owner = this; // Establecer como ventana padre
+                empleadosWindow.ShowDialog(); // Mostrar como modal
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error al abrir la ventana de empleados: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -40,8 +71,7 @@ namespace ProyectoDistribuidora2025
             {
                 // Cerrar ventana actual
                 this.Close();
-
-                // Mostrar login nuevamente
+         
                 ((App)Application.Current).MostrarLoginDesdeMain();
             }
         }

@@ -191,11 +191,11 @@
                                 <DataGridTextColumn.CellStyle>
                                     <Style TargetType="DataGridCell">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Estado}" Value="Activo">
+                                            <DataTrigger Binding="{Binding IdEstado}" Value="1">
                                                 <Setter Property="Foreground" Value="Green"/>
                                                 <Setter Property="FontWeight" Value="Bold"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Estado}" Value="Inactivo">
+                                            <DataTrigger Binding="{Binding IdEstado}" Value="0">
                                                 <Setter Property="Foreground" Value="Red"/>
                                                 <Setter Property="FontWeight" Value="Bold"/>
                                             </DataTrigger>
@@ -255,10 +255,10 @@
                                   SelectedValuePath="IdRol"/>
 
                         <TextBlock Text="Estado:" FontWeight="SemiBold" Margin="0,10,0,0"/>
-                        <ComboBox x:Name="cmbEstado">
-                            <ComboBoxItem Content="Activo"/>
-                            <ComboBoxItem Content="Inactivo"/>
-                        </ComboBox>
+                        <ComboBox x:Name="cmbEstado"
+                                     DisplayMemberPath="NomEstaEmp"
+                                    SelectedValuePath="IdEstado"
+                                    IsEnabled="False" />
 
                         <!-- Botones del Formulario -->
                         <StackPanel Orientation="Horizontal" Margin="0,20,0,0" HorizontalAlignment="Center">

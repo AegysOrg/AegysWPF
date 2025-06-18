@@ -13,8 +13,10 @@ namespace ProyectoDistribuidora2025.Views
         private ObservableCollection<Empleado> _empleados;
         private ObservableCollection<Empleado> _empleadosFiltrados;
         private List<Rol> _roles;
+        private List<EstadoEmp> _estados;
         private bool _esNuevo = false;
         private Empleado? _empleadoSeleccionado;
+
 
         public EmpleadosWindow()
         {
@@ -44,7 +46,8 @@ namespace ProyectoDistribuidora2025.Views
 
                 _roles = await _empleadoService.GetAllRolesAsync();
                 cmbRol.ItemsSource = _roles;
-
+                _estados = await _empleadoService.GetAllEstadosAsync();
+                cmbEstado.ItemsSource = _estados;
                 _empleados = await _empleadoService.GetAllEmpleadosAsync();
                 _empleadosFiltrados = new ObservableCollection<Empleado>(_empleados);
                 dgEmpleados.ItemsSource = _empleadosFiltrados;
@@ -87,10 +90,11 @@ namespace ProyectoDistribuidora2025.Views
 
         private void DgEmpleados_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var empleado = dgEmpleados.SelectedItem as Empleado;
-            btnEditar.IsEnabled = empleado != null;
-            btnEliminar.IsEnabled = empleado != null;
-            if (empleado != null) MostrarEmpleadoEnFormulario(empleado);
+            // Al cambiar la selección, guardamos el objeto entero
+            _empleadoSeleccionado = dgEmpleados.SelectedItem as Empleado;
+
+            btnEditar.IsEnabled = _empleadoSeleccionado != null;
+            btnEliminar.IsEnabled = _empleadoSeleccionado != null;
         }
 
         private void MostrarEmpleadoEnFormulario(Empleado empleado)
@@ -101,7 +105,7 @@ namespace ProyectoDistribuidora2025.Views
             txtEmail.Text = empleado.Email;
             txtTelefono.Text = empleado.Telefono;
             cmbRol.SelectedValue = empleado.IdRol;
-            cmbEstado.Text = empleado.Estado;
+            cmbEstado.SelectedValue = empleado.IdEstado; // Usar IdEstado
             txtPassword.Password = string.Empty;
             lblTituloFormulario.Text = "Información del Empleado";
         }
@@ -120,13 +124,26 @@ namespace ProyectoDistribuidora2025.Views
 
         private void BtnEditar_Click(object sender, RoutedEventArgs e)
         {
-            var seleccionado = dgEmpleados.SelectedItem as Empleado;
-            if (seleccionado == null)
+            if (_empleadoSeleccionado == null)
             {
                 MostrarMensaje("Seleccione un empleado para editar", true);
                 return;
             }
-            IniciarEdicionEmpleado(seleccionado);
+
+            _esNuevo = false;
+            txtIdEmpleado.Text = _empleadoSeleccionado.IdEmpleado!;
+            txtNombreCompleto.Text = _empleadoSeleccionado.NombreCompleto;
+            txtUsuario.Text = _empleadoSeleccionado.Usuario;
+            txtEmail.Text = _empleadoSeleccionado.Email;
+            txtTelefono.Text = _empleadoSeleccionado.Telefono;
+            cmbRol.SelectedValue = _empleadoSeleccionado.IdRol;
+            cmbEstado.SelectedValue = _empleadoSeleccionado.IdEstado; // Usar IdEstado
+            txtPassword.Password = "";
+
+            HabilitarFormulario(true);
+            lblTituloFormulario.Text = $"Editando: {_empleadoSeleccionado.NombreCompleto}";
+            btnGuardar.IsEnabled = true;
+            btnCancelar.IsEnabled = true;
         }
 
         private void IniciarEdicionEmpleado(Empleado empleado)
@@ -141,47 +158,40 @@ namespace ProyectoDistribuidora2025.Views
 
         private async void BtnGuardar_Click(object sender, RoutedEventArgs e)
         {
-            if (!ValidarFormulario())
-                return;
+            if (!ValidarFormulario()) return;
 
-            try
+            btnGuardar.IsEnabled = false;
+            btnGuardar.Content = "Guardando…";
+
+            bool éxito;
+            if (_esNuevo)
             {
-                btnGuardar.IsEnabled = false;
-                btnGuardar.Content = "Guardando...";
-
-                var empleado = CrearEmpleadoDesdeFormulario();
-                bool resultado;
-
-                if (_esNuevo)
-                    resultado = await _empleadoService.CreateEmpleadoAsync(empleado);
-                else
-                    resultado = await _empleadoService.UpdateEmpleadoAsync(empleado);
-
-                if (resultado)
-                {
-                    MostrarMensaje(
-                        _esNuevo
-                          ? "Empleado creado exitosamente"
-                          : "Empleado actualizado exitosamente",
-                        false
-                    );
-                    await CargarDatos();
-                    CancelarEdicion();
-                }
-                else
-                {
-                    MostrarMensaje("Error al guardar el empleado", true);
-                }
+                // ya tienes CreateEmpleadoAsync tal como está
+                var nuevo = CrearEmpleadoDesdeFormulario();
+                éxito = await _empleadoService.CreateEmpleadoAsync(nuevo);
             }
-            catch (Exception ex)
+            else
             {
-                MostrarMensaje($"Error: {ex.Message}", true);
+                // Llamamos a un método dedicado a actualizar al empleado seleccionado
+                éxito = await ActualizarEmpleadoSeleccionadoAsync();
             }
-            finally
+
+            if (éxito)
             {
-                btnGuardar.IsEnabled = true;
-                btnGuardar.Content = "💾 Guardar";
+                MostrarMensaje(_esNuevo
+                    ? "Empleado creado exitosamente"
+                    : "Empleado actualizado exitosamente", false);
+
+                await CargarDatos();
+                CancelarEdicion();
             }
+            else
+            {
+                MostrarMensaje("Error al guardar el empleado", true);
+            }
+
+            btnGuardar.IsEnabled = true;
+            btnGuardar.Content = "💾 Guardar";
         }
 
 
@@ -266,7 +276,7 @@ namespace ProyectoDistribuidora2025.Views
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(cmbEstado.Text))
+            if (cmbEstado.SelectedValue == null) // Cambiar validación
             {
                 MostrarMensaje("Debe seleccionar un estado", true);
                 cmbEstado.Focus();
@@ -280,17 +290,42 @@ namespace ProyectoDistribuidora2025.Views
         {
             return new Empleado
             {
-                // IdEmpleado NO se asigna aquí
+                // Esto es lo único que faltaba:
+                IdEmpleado = Guid.NewGuid().ToString(),
                 NombreCompleto = txtNombreCompleto.Text.Trim(),
                 Usuario = txtUsuario.Text.Trim(),
                 Email = txtEmail.Text.Trim(),
                 Telefono = txtTelefono.Text.Trim(),
                 IdRol = (int)cmbRol.SelectedValue!,
-                Estado = cmbEstado.Text,
+                IdEstado = (int)cmbEstado.SelectedValue!,
                 Password = !string.IsNullOrWhiteSpace(txtPassword.Password)
-                                    ? txtPassword.Password
-                                    : null
+                                   ? txtPassword.Password
+                                   : null
             };
+        }
+
+        /// <summary>
+        /// Toma el objeto _empleadoSeleccionado, le aplica los cambios desde los TextBoxes
+        /// y llama al servicio para hacer el UPDATE.
+        /// </summary>
+        private async Task<bool> ActualizarEmpleadoSeleccionadoAsync()
+        {
+            if (_empleadoSeleccionado == null)
+                return false;
+
+            _empleadoSeleccionado.NombreCompleto = txtNombreCompleto.Text.Trim();
+            _empleadoSeleccionado.Usuario = txtUsuario.Text.Trim();
+            _empleadoSeleccionado.Email = txtEmail.Text.Trim();
+            _empleadoSeleccionado.Telefono = txtTelefono.Text.Trim();
+            _empleadoSeleccionado.IdRol = (int)cmbRol.SelectedValue!;
+            _empleadoSeleccionado.IdEstado = (int)cmbEstado.SelectedValue!; // Usar IdEstado
+
+            if (!string.IsNullOrWhiteSpace(txtPassword.Password))
+                _empleadoSeleccionado.Password = txtPassword.Password;
+
+            var ok = await _empleadoService.UpdateEmpleadoAsync(_empleadoSeleccionado);
+            dgEmpleados.Items.Refresh();
+            return ok;
         }
 
         private void HabilitarFormulario(bool habilitar)
@@ -314,7 +349,7 @@ namespace ProyectoDistribuidora2025.Views
             txtEmail.Text = string.Empty;
             txtTelefono.Text = string.Empty;
             cmbRol.SelectedIndex = -1;
-            cmbEstado.SelectedIndex = 0;
+            cmbEstado.SelectedIndex = 0; // Esto seleccionará "Activo" por defecto
         }
 
         private void ActualizarInfoEmpleados() =>

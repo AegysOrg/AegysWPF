@@ -10,8 +10,8 @@ namespace ProyectoDistribuidora2025.Services
         private Client? _client;
 
         // Configuración de Supabase - Reemplaza con tus datos
-        private const string SUPABASE_URL = "https://byojcbxhdwkjehcbombr.supabase.co";
-        private const string SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5b2pjYnhoZHdramVoY2JvbWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgzMDUwNTQsImV4cCI6MjA2Mzg4MTA1NH0.VUmjkjVi6rItJHd0bYPbj6pGJVk3yWEB__-OboSup6w";
+        private const string SUPABASE_URL = "https://nslovcpniaogjsxxzycu.supabase.co";
+        private const string SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zbG92Y3BuaWFvZ2pzeHh6eWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mjk2NjA4MjMsImV4cCI6MjA0NTIzNjgyM30.Bwf4kOhyFOWb6D_fTSpQ7M_-WuvsDHor9umrMsI5ivU";
 
         private SupabaseService() { }
 

@@ -29,7 +29,7 @@ namespace ProyectoDistribuidora2025.Services
                     .From<Empleado>()
                     .Filter("usuario", Postgrest.Constants.Operator.Equals, usuario)
                     .Filter("password", Postgrest.Constants.Operator.Equals, hashedPassword)
-                    .Filter("estado", Postgrest.Constants.Operator.Equals, "Activo")
+                    .Filter("estado", Postgrest.Constants.Operator.Equals, 1)
                     .Get();
 
                 if (response.Models.Count > 0)

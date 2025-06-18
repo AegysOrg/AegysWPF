@@ -1,7 +1,5 @@
-﻿// Models/Empleado.cs
-using Postgrest.Attributes;
+﻿using Postgrest.Attributes;
 using Postgrest.Models;
-using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace ProyectoDistribuidora2025.Models
@@ -24,7 +22,11 @@ namespace ProyectoDistribuidora2025.Models
         public string? Password { get; set; }
 
         [Column("estado")]
-        public string? Estado { get; set; }
+        public int IdEstado { get; set; }
+
+        [Reference(typeof(EstadoEmp), ReferenceAttribute.JoinType.Left, columnName: "estado")]
+        [JsonPropertyName("estado_detalle")] // ← evita que compita con "estado"
+        public EstadoEmp? EstadoEmp { get; set; }
 
         [Column("telefono")]
         public string? Telefono { get; set; }

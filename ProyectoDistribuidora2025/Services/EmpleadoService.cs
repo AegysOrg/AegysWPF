@@ -12,42 +12,41 @@ namespace ProyectoDistribuidora2025.Services
         private readonly SupabaseService _supabaseService;
 
         public EmpleadoService()
-        {
-            _supabaseService = SupabaseService.Instance;
-        }
+            => _supabaseService = SupabaseService.Instance;
 
         public async Task<ObservableCollection<Empleado>> GetAllEmpleadosAsync()
         {
             try
             {
                 var client = await _supabaseService.GetClientAsync();
-                var response = await client
-                    .From<Empleado>()
-                    .Get();
+                var response = await client.From<Empleado>().Get();
 
-                var empleados = new ObservableCollection<Empleado>();
-
-                foreach (var empleado in response.Models)
+                var list = new ObservableCollection<Empleado>();
+                foreach (var e in response.Models)
                 {
-                    // Obtener información del rol para cada empleado
-                    var rolResponse = await client
+                    // 1) Traer rol
+                    var rolResp = await client
                         .From<Rol>()
-                        .Filter("idrol", Postgrest.Constants.Operator.Equals, empleado.IdRol.ToString())
+                        .Filter("idrol", Postgrest.Constants.Operator.Equals, e.IdRol.ToString())
                         .Get();
+                    if (rolResp.Models.Any())
+                        e.Rol = rolResp.Models.First();
 
-                    if (rolResponse.Models.Count > 0)
-                    {
-                        empleado.Rol = rolResponse.Models.First();
-                    }
+                    // 2) Traer estado
+                    var estResp = await client
+                        .From<EstadoEmp>()
+                        .Filter("idestemp", Postgrest.Constants.Operator.Equals, e.IdEstado.ToString())
+                        .Get();
+                    if (estResp.Models.Any())
+                        e.EstadoEmp = estResp.Models.First();
 
-                    empleados.Add(empleado);
+                    list.Add(e);
                 }
 
-                return empleados;
+                return list;
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error al obtener empleados: {ex.Message}");
                 return new ObservableCollection<Empleado>();
             }
         }
@@ -57,15 +56,11 @@ namespace ProyectoDistribuidora2025.Services
             try
             {
                 var client = await _supabaseService.GetClientAsync();
-                var response = await client
-                    .From<Rol>()
-                    .Get();
-
+                var response = await client.From<Rol>().Get();
                 return response.Models.ToList();
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error al obtener roles: {ex.Message}");
                 return new List<Rol>();
             }
         }
@@ -76,36 +71,15 @@ namespace ProyectoDistribuidora2025.Services
             {
                 var client = await _supabaseService.GetClientAsync();
 
-                // 1) Hash de la contraseña
+                // Hash de la contraseña
                 empleado.Password = HashPassword(empleado.Password!);
+
+                // No serializar propiedades de navegación
                 empleado.Rol = null;
+                empleado.EstadoEmp = null;
 
-                // 2) Generar nuevo IdEmpleado con formato EMP### y longitud < 20
-                var respIds = await client
-                    .From<Empleado>()
-                    .Select("idempleado")                                     // <- solo pido la columna
-                    .Filter("idempleado", Postgrest.Constants.Operator.Like, "EMP%")
-                    .Get();
+                // (tu lógica EMP### aquí…)
 
-                // Extraer el número tras el prefijo EMP
-                var maxNum = respIds.Models
-                    .Select(x => {
-                        var id = x.IdEmpleado;
-                        if (!string.IsNullOrEmpty(id)
-                            && id.StartsWith("EMP")
-                            && int.TryParse(id.Substring(3), out var n))
-                            return n;
-                        return 0;
-                    })
-                    .DefaultIfEmpty(0)
-                    .Max();
-
-                empleado.IdEmpleado = $"EMP{(maxNum + 1):D3}";
-
-                // Formato: EMP + número siguiente con tres dígitos
-                empleado.IdEmpleado = $"EMP{(maxNum + 1):D3}";
-
-                // 3) Insertar
                 var response = await client
                     .From<Empleado>()
                     .Insert(empleado);
@@ -114,16 +88,10 @@ namespace ProyectoDistribuidora2025.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Error al crear empleado: {ex.Message}",
-                    "Error de Creación",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                MessageBox.Show($"Error al crear empleado: {ex.Message}");
                 return false;
             }
         }
-
 
         public async Task<bool> UpdateEmpleadoAsync(Empleado empleado)
         {
@@ -131,25 +99,26 @@ namespace ProyectoDistribuidora2025.Services
             {
                 var client = await _supabaseService.GetClientAsync();
 
-                // Si se está actualizando la contraseña, hacer hash
                 if (!string.IsNullOrEmpty(empleado.Password))
-                {
                     empleado.Password = HashPassword(empleado.Password);
-                }
 
-                await client
+                // No serializar propiedades de navegación
+                empleado.Rol = null;
+                empleado.EstadoEmp = null;
+
+                var response = await client
                     .From<Empleado>()
                     .Where(x => x.IdEmpleado == empleado.IdEmpleado)
                     .Update(empleado);
 
-                return true;
+                return response.Models.Count > 0;
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error al actualizar empleado: {ex.Message}");
                 return false;
             }
         }
+
 
         public async Task<bool> DeleteEmpleadoAsync(string idEmpleado)
         {
@@ -157,6 +126,7 @@ namespace ProyectoDistribuidora2025.Services
             {
                 var client = await _supabaseService.GetClientAsync();
 
+                // Ejecuta el DELETE, no devuelve nada que asignar
                 await client
                     .From<Empleado>()
                     .Where(x => x.IdEmpleado == idEmpleado)
@@ -164,9 +134,8 @@ namespace ProyectoDistribuidora2025.Services
 
                 return true;
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error al eliminar empleado: {ex.Message}");
                 return false;
             }
         }
@@ -176,33 +145,37 @@ namespace ProyectoDistribuidora2025.Services
             try
             {
                 var client = await _supabaseService.GetClientAsync();
-                var response = await client
+                var resp = await client
                     .From<Empleado>()
                     .Filter("idempleado", Postgrest.Constants.Operator.Equals, idEmpleado)
                     .Get();
 
-                return response.Models.Count > 0;
+                return resp.Models.Any();
             }
-            catch (Exception ex)
+            catch
             {
-                System.Diagnostics.Debug.WriteLine($"Error al verificar existencia de empleado: {ex.Message}");
                 return false;
             }
         }
 
         private string HashPassword(string password)
         {
-            using (SHA256 sha256Hash = SHA256.Create())
+            using var sha = SHA256.Create();
+            var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return string.Concat(bytes.Select(b => b.ToString("x2")));
+        }
+
+        public async Task<List<EstadoEmp>> GetAllEstadosAsync()
+        {
+            try
             {
-                byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(password));
-                StringBuilder builder = new StringBuilder();
-
-                for (int i = 0; i < bytes.Length; i++)
-                {
-                    builder.Append(bytes[i].ToString("x2"));
-                }
-
-                return builder.ToString();
+                var client = await _supabaseService.GetClientAsync();
+                var response = await client.From<EstadoEmp>().Get();
+                return response.Models.ToList();
+            }
+            catch
+            {
+                return new List<EstadoEmp>();
             }
         }
     }

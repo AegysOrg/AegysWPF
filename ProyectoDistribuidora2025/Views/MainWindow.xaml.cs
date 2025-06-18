@@ -59,6 +59,26 @@ namespace ProyectoDistribuidora2025
             }
         }
 
+        private void BtnProductos_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var productosWindow = new ProductosWindow
+                {
+                    Owner = this
+                };
+                productosWindow.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error al abrir la ventana de productos: {ex.Message}",
+                    "Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
         private void BtnCerrarSesion_Click(object sender, RoutedEventArgs e)
         {
             var resultado = MessageBox.Show(
@@ -74,6 +94,11 @@ namespace ProyectoDistribuidora2025
          
                 ((App)Application.Current).MostrarLoginDesdeMain();
             }
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

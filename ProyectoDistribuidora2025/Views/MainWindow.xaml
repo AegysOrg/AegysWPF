@@ -114,8 +114,9 @@
                             </Button.Style>
                         </Button>
 
-                        <Button Content="📦 Gestión de Productos"
-                        Background="#95a5a6"
+                        <Button x:Name="btnProductos"
+                        Content="📦 Gestión de Productos"
+                        Background="#3498db"
                         Foreground="White"
                         FontSize="16"
                         FontWeight="SemiBold"
@@ -123,16 +124,16 @@
                         Height="60"
                         Margin="15"
                         BorderThickness="0"
-                        IsEnabled="False"
-                        ToolTip="Próximamente disponible">
+                        Cursor="Hand"
+                        Click="BtnProductos_Click">
                             <Button.Style>
                                 <Style TargetType="Button">
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="Button">
                                                 <Border Background="{TemplateBinding Background}"
-                                                CornerRadius="8"
-                                                BorderThickness="0">
+                                CornerRadius="8"
+                                BorderThickness="0">
                                                     <Border.Effect>
                                                         <DropShadowEffect Color="#40000000" BlurRadius="8" ShadowDepth="2" Direction="270"/>
                                                     </Border.Effect>

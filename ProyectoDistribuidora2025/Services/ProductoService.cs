@@ -32,8 +32,7 @@ namespace ProyectoDistribuidora2025.Services
         public async Task<bool> CreateProductoAsync(Producto producto)
         {
             var client = await _supabase.GetClientAsync();
-            // No serialices la referencia
-            producto.Categoria = null;
+            // no pongas producto.Categoria = null aquí; pero SÍ deja producto.Imagen
             var resp = await client.From<Producto>().Insert(producto);
             return resp.Models.Any();
         }
@@ -41,7 +40,6 @@ namespace ProyectoDistribuidora2025.Services
         public async Task<bool> UpdateProductoAsync(Producto producto)
         {
             var client = await _supabase.GetClientAsync();
-            producto.Categoria = null;
             var resp = await client
                 .From<Producto>()
                 .Where(x => x.IdProd == producto.IdProd)

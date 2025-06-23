@@ -1,0 +1,33 @@
+﻿<Window x:Class="ProyectoDistribuidora2025.Views.ImagenWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gestión de Imagen" Height="450" Width="600">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- botones de carga y parámetros -->
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+            <Button Content="Seleccionar…" Click="BtnSeleccionar_Click" Margin="0,0,10,0"/>
+            <CheckBox x:Name="chkGris" Content="Escala de grises" Margin="0,0,10,0"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Blur:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <Slider x:Name="sldBlur" Minimum="0" Maximum="15" Value="5" Width="120" TickFrequency="2" IsSnapToTickEnabled="True"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- vista previa -->
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
+            <Image x:Name="imgPreview" Stretch="Uniform"/>
+        </Border>
+
+        <!-- acciones -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Aplicar Filtros" Click="BtnAplicar_Click" Width="120" Margin="0,0,10,0"/>
+            <Button Content="Guardar en Storage" Click="BtnGuardar_Click" Width="140"/>
+        </StackPanel>
+    </Grid>
+</Window>

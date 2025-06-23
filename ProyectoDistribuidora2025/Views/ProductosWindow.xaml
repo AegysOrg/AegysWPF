@@ -36,6 +36,18 @@
         <!-- Panel de formulario, en la columna 1 -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0">
+
+                <!-- Vista previa y botón de gestión rápida (queda por compatibilidad) -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Image x:Name="imgPreview"
+                           Width="100" Height="100"
+                           Margin="0,0,10,0"
+                           Stretch="Uniform"/>
+                    <Button Content="Seleccionar Imagen…"
+                            Click="BtnSeleccionarImagen_Click"/>
+                </StackPanel>
+
+                <!-- Campos del producto -->
                 <TextBlock Text="ID Producto:" />
                 <TextBox x:Name="txtIdProd" />
 
@@ -54,7 +66,10 @@
                 <TextBox x:Name="txtStock" />
 
                 <TextBlock Text="Descripción:" Margin="0,8,0,0" />
-                <TextBox x:Name="txtDescripcion" Height="60" TextWrapping="Wrap" AcceptsReturn="True" />
+                <TextBox x:Name="txtDescripcion"
+                         Height="60"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True" />
 
                 <TextBlock Text="Precio Unitario:" Margin="0,8,0,0" />
                 <TextBox x:Name="txtPrecioUnitario" />
@@ -68,10 +83,36 @@
                 <TextBlock Text="Código de Barras:" Margin="0,8,0,0" />
                 <TextBox x:Name="txtCodBarras" />
 
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-                    <Button x:Name="btnNuevo" Content="Nuevo" Width="75" Click="BtnNuevo_Click" />
-                    <Button x:Name="btnGuardar" Content="Guardar" Width="75" Margin="8,0" Click="BtnGuardar_Click" />
-                    <Button x:Name="btnEliminar" Content="Eliminar" Width="75" Click="BtnEliminar_Click" />
+                <!-- Gestión avanzada de imagen -->
+                <TextBlock Text="URL Imagen:" Margin="0,8,0,0"/>
+                <DockPanel Margin="0,4,0,8">
+                    <TextBox x:Name="txtUrlImagen"
+                             DockPanel.Dock="Left"
+                             Width="200"
+                             IsReadOnly="True"
+                             ToolTip="Aquí aparecerá la URL tras subir la imagen"/>
+                    <Button Content="Gestionar Imagen"
+                            Margin="8,0,0,0"
+                            Click="BtnSeleccionarImagen_Click"/>
+                </DockPanel>
+
+                <!-- Botones de acción -->
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Margin="0,16,0,0">
+                    <Button x:Name="btnNuevo"
+                            Content="Nuevo"
+                            Width="75"
+                            Click="BtnNuevo_Click" />
+                    <Button x:Name="btnGuardar"
+                            Content="Guardar"
+                            Width="75"
+                            Margin="8,0"
+                            Click="BtnGuardar_Click" />
+                    <Button x:Name="btnEliminar"
+                            Content="Eliminar"
+                            Width="75"
+                            Click="BtnEliminar_Click" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

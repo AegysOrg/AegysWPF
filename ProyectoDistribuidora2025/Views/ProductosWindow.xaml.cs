@@ -3,6 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using ProyectoDistribuidora2025.Models;
 using ProyectoDistribuidora2025.Services;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Media.Imaging;
+using ProyectoDistribuidora2025.Views;
 
 namespace ProyectoDistribuidora2025.Views
 {
@@ -12,6 +16,8 @@ namespace ProyectoDistribuidora2025.Views
         private ObservableCollection<Producto> _productos;
         private ObservableCollection<Categoria> _categorias;
         private bool _esNuevo = false;
+        private string? _localImagePath;
+        private string? _processedImagePath;
 
         public ProductosWindow()
         {
@@ -123,6 +129,24 @@ namespace ProyectoDistribuidora2025.Views
                 CodBarras = codBarras
             };
 
+            if (!string.IsNullOrEmpty(txtUrlImagen.Text))
+            {
+                producto.Imagen = txtUrlImagen.Text;
+            }
+            else if (!string.IsNullOrEmpty(_processedImagePath))
+            {
+                // flujo antiguo: sube el archivo procesado
+                var client = await SupabaseService.Instance.GetClientAsync();
+                var storage = client.Storage;
+                var key = $"productos/{producto.IdProd}/{Path.GetFileName(_processedImagePath)}";
+                await storage
+                      .From("imgproductos")
+                      .Upload(key, _processedImagePath);
+                producto.Imagen = storage
+                                  .From("imgproductos")
+                                  .GetPublicUrl(key);
+            }
+
             // 4) Llamar al servicio
             bool ok = _esNuevo
                 ? await _productoService.CreateProductoAsync(producto)
@@ -152,6 +176,18 @@ namespace ProyectoDistribuidora2025.Views
                 }
             }
         }
+
+        private void BtnSeleccionarImagen_Click(object sender, RoutedEventArgs e)
+        {
+            var win = new ImagenWindow();
+            // Abre como diálogo modal
+            if (win.ShowDialog() == true && !string.IsNullOrEmpty(win.PublicUrl))
+            {
+                // Asigna la URL al TextBox
+                txtUrlImagen.Text = win.PublicUrl;
+            }
+        }
+
 
         private void DgProductos_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

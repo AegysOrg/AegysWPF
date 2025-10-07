@@ -25,6 +25,19 @@ namespace ProyectoDistribuidora2025.Views
             CargarDatosAsync();
         }
 
+
+        private void UpdateImagePreview()
+        {
+            // limpia la preview si no hay URL válida
+            if (Uri.TryCreate(txtUrlImagen.Text, UriKind.Absolute, out var uri))
+            {
+                imgPreview.Source = new BitmapImage(uri);
+            }
+            else
+            {
+                imgPreview.Source = null;
+            }
+        }
         private async void CargarDatosAsync()
         {
             // Carga categorías para el ComboBox
@@ -177,14 +190,13 @@ namespace ProyectoDistribuidora2025.Views
             }
         }
 
-        private void BtnSeleccionarImagen_Click(object sender, RoutedEventArgs e)
+        private async void BtnSeleccionarImagen_Click(object sender, RoutedEventArgs e)
         {
             var win = new ImagenWindow();
-            // Abre como diálogo modal
             if (win.ShowDialog() == true && !string.IsNullOrEmpty(win.PublicUrl))
             {
-                // Asigna la URL al TextBox
                 txtUrlImagen.Text = win.PublicUrl;
+                UpdateImagePreview();
             }
         }
 
@@ -204,12 +216,73 @@ namespace ProyectoDistribuidora2025.Views
                 txtPrecioMayor.Text = p.PrecioMayor?.ToString();
                 txtMarca.Text = p.Marca;
                 txtCodBarras.Text = p.CodBarras?.ToString();
+                txtUrlImagen.Text = p.Imagen;
+                UpdateImagePreview();
                 HabilitarFormulario(true);
             }
             else
             {
                 HabilitarFormulario(false);
+                imgPreview.Source = null;
+
             }
+        }
+
+        private void BtnCerrar_Click(object sender, RoutedEventArgs e)
+        {
+            // cierra la ventana
+            this.Close();
+        }
+
+        private void TxtBuscar_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // filtro simple por nombre
+            var texto = txtBuscar.Text.Trim().ToLower();
+            var listaFiltrada = _productos
+                .Where(p => p.NomProducto.ToLower().Contains(texto))
+                .ToList();
+            dgProductos.ItemsSource = listaFiltrada;
+            lblInfo.Text = $"Total de productos: {listaFiltrada.Count}";
+        }
+
+        private void BtnRefrescar_Click(object sender, RoutedEventArgs e)
+        {
+            // recarga de la base de datos
+            CargarDatosAsync();
+        }
+
+        private void BtnEditar_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgProductos.SelectedItem is Producto p)
+            {
+                _esNuevo = false;
+                // rellena formulario igual que en SelectionChanged
+                txtIdProd.Text = p.IdProd;
+                txtNombre.Text = p.NomProducto;
+                chkEstado.IsChecked = p.Estado;
+                cbCategoria.SelectedValue = p.IdCategoria;
+                txtStock.Text = p.Stock.ToString();
+                txtDescripcion.Text = p.Descripcion;
+                txtPrecioUnitario.Text = p.PrecioUnitario?.ToString();
+                txtPrecioMayor.Text = p.PrecioMayor?.ToString();
+                txtMarca.Text = p.Marca;
+                txtCodBarras.Text = p.CodBarras?.ToString();
+                txtUrlImagen.Text = p.Imagen;
+                UpdateImagePreview();
+
+                HabilitarFormulario(true);
+                btnGuardar.IsEnabled = true;
+                btnCancelar.IsEnabled = true;
+            }
+        }
+
+        private void BtnCancelar_Click(object sender, RoutedEventArgs e)
+        {
+            // limpia y desactiva edición
+            LimpiarFormulario();
+            HabilitarFormulario(false);
+            btnCancelar.IsEnabled = false;
+            btnGuardar.IsEnabled = false;
         }
     }
 }
